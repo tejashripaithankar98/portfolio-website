@@ -1,0 +1,266 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f5f9f8;
+  --surface: #ffffff;
+  --ink: #10211f;
+  --muted: #47605c;
+  --line: #d3e0dd;
+  --control: #6b837e;
+  --accent: #0f766e;
+  --accent-hover: #0b5d57;
+  --on-accent: #ffffff;
+  --accent-soft: #dcefeb;
+  --accent-deep: #0b5d57;
+  --gold: #e0a526;
+}
+
+.dark {
+  --bg: #0b1514;
+  --surface: #12201e;
+  --ink: #e6f0ee;
+  --muted: #9fb5b1;
+  --line: #233633;
+  --control: #66807b;
+  --accent: #4fd1c0;
+  --accent-hover: #7be0d3;
+  --on-accent: #06201d;
+  --accent-soft: #17332f;
+  --accent-deep: #2ba797;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-deep: var(--accent-deep);
+  --color-gold: var(--gold);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-inter), sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/*
+ * Hero items that GSAP fades in start hidden, but only when scripts can run and
+ * motion is welcome. The delayed animation shows them if GSAP never loads.
+ */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-intro] {
+    opacity: 0;
+    animation: intro-failsafe 1ms 2.5s forwards;
+  }
+}
+
+@keyframes intro-failsafe {
+  to {
+    opacity: 1;
+  }
+}
+
+/*
+ * Button motion. `btn` lifts and fills from the left, with --btn-fill as the
+ * color. Icons inside move when given btn-drop, btn-pop or btn-spin.
+ */
+@layer components {
+  .btn {
+    --btn-fill: var(--accent-soft);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition-property: translate, scale, color, border-color, box-shadow;
+    transition-duration: 250ms;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .btn-primary {
+    --btn-fill: var(--accent-hover);
+  }
+
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    background: var(--btn-fill);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .btn:focus-visible::before {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .btn:active {
+    scale: 0.95;
+    transition-duration: 80ms;
+  }
+
+  @media (hover: hover) {
+    .btn:hover {
+      translate: 0 -2px;
+      box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+    }
+
+    .btn:hover::before {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .btn:is(:hover, :focus-visible) .btn-drop {
+      animation: btn-drop 500ms ease-in-out;
+    }
+
+    .btn:is(:hover, :focus-visible) .btn-pop {
+      animation: btn-pop 450ms ease-out;
+    }
+
+    .btn:is(:hover, :focus-visible) .btn-spin {
+      animation: btn-spin 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn,
+    .btn::before {
+      transition-duration: 0s;
+    }
+
+    .btn:is(:hover, :active) {
+      translate: none;
+      scale: none;
+    }
+  }
+}
+
+@keyframes btn-drop {
+  45% {
+    transform: translateY(4px);
+  }
+  75% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes btn-pop {
+  35% {
+    transform: scale(1.25) rotate(-8deg);
+  }
+  70% {
+    transform: scale(0.95) rotate(4deg);
+  }
+}
+
+@keyframes btn-spin {
+  from {
+    transform: rotate(-90deg) scale(0.7);
+  }
+}
+
+/* Skills orbit. Each logo turns against its ring, so it stays upright. */
+.orbit-logo {
+  color: var(--logo-light, var(--ink));
+}
+
+.dark .orbit-logo {
+  color: var(--logo-dark, var(--ink));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-ring {
+    animation: orbit-turn var(--turn) linear infinite var(--way);
+  }
+
+  .orbit-logo {
+    animation: orbit-turn var(--turn) linear infinite var(--way-back);
+  }
+
+  .orbit[data-paused="true"] :is(.orbit-ring, .orbit-logo),
+  .orbit:hover :is(.orbit-ring, .orbit-logo) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes orbit-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Project demos: the waiting-time bars fill up. Timing is set per bar. */
+@media (prefers-reduced-motion: no-preference) {
+  .demo-bar {
+    animation: demo-bar linear both;
+    transform-origin: left;
+  }
+}
+
+@keyframes demo-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Contact chat: each new message rises into place. */
+@media (prefers-reduced-motion: no-preference) {
+  .chat-pop {
+    animation: chat-pop 400ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}
+
+@keyframes chat-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
